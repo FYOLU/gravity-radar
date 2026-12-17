@@ -1,3 +1,5 @@
+[English](README.en.md) | **简体中文**
+
 # Gravity · 插件与上下文引力星图
 
 **Context & Plugin Radar** — 把 DeepSeek Harness（DSH）的插件 Token 占用、工具冲突与上下文健康度，化为一座可体检、可推演、可热插拔的行星轨道星图。
