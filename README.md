@@ -17,10 +17,11 @@
 ```bash
 git clone https://github.com/FYOLU/gravity-radar.git
 cd gravity-radar
-npm install
-npm run build
+npm install              # prepare 会自动执行一次构建（web-dist + dist）
 npm start                # = node ./bin/gravity.mjs --mock，自动拉起随机端口并打开浏览器
 ```
+
+修改源码后用 `npm run build` 重新构建。
 
 只想先看星图、不自动打开浏览器：
 
@@ -68,7 +69,7 @@ Mock 模式下“应用变更”会**原子写入 Gravity 自己的演示状态�
 - 或让 agent 调用 `plugin_manager` 的 `install_bundle`，把工程目录作为本地 `link:` bundle 安装（本机正是这样安装的）；
 - 使用非 `desktop` 的 CLI profile 时，可用 `dsh plugin --profile <name> add <包名或路径>`。
 
-从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install && npm run build`；[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 也提供与 npm 包内容一致的 `gravity-radar-0.1.0.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动，在 `127.0.0.1` 的随机端口提供本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。再打开实时星图：
+从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install`（`prepare` 会自动构建）；[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 也提供与 npm 包内容一致的 `gravity-radar-0.1.0.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动，在 `127.0.0.1` 的随机端口提供本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。再打开实时星图：
 
 ```bash
 node ./bin/gravity.mjs          # 读取 runtime.json，找到已运行的桥接服务并打开浏览器
