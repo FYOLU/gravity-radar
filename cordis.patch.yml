@@ -5,3 +5,4 @@
         port: 0
         autoOpen: false
         openOnFirstRun: true
+        command: true

@@ -73,14 +73,14 @@ This project is a DSH bundle (`dsh.bundle.patch` plus a Host entry). On **DSH De
 
 To install from GitHub, `git clone` and run `npm install` (`prepare` builds automatically); [Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) also provides `gravity-radar-0.1.0.tgz` with the same contents as the npm package. npm has not been published yet, so package-name installs will follow later. Once enabled, the Host half starts with DSH, serves on a random `127.0.0.1` port and writes the launch link to `~/.dsh/gravity/runtime.json`.
 
-**The first activation opens the starfield once** (`openOnFirstRun: true`) and leaves `~/.dsh/gravity/.first-run-opened`, so later DSH starts stay quiet. Set `autoOpen` to `true` in `cordis.patch.yml` if you want a tab on every activation. Open the live starfield with:
+**The first activation opens the starfield once** (`openOnFirstRun: true`) and leaves `~/.dsh/gravity/.first-run-opened`, so later DSH starts stay quiet. Type the **`/gravity`** slash command in any session to reopen the running starfield; set `autoOpen` to `true` in `cordis.patch.yml` if you want a tab on every activation.
+
+You can also open it from a terminal, without going through DSH:
 
 ```bash
 node ./bin/gravity.mjs          # reads runtime.json, finds the running bridge and opens the browser
 # once published on npm: npx gravity-radar
 ```
-
-You can also set `autoOpen` to `true` in `cordis.patch.yml` to open the browser when the plugin loads.
 
 **What it actually reads (measured here)**
 
@@ -189,7 +189,7 @@ DSH Host (Gravity bundle · dist/host/index.js)
 - `src-server/`: local HTTP/WS server, auth, static assets and CLI.
 - `src-host/`: the DSH Host plugin entry (`apply(ctx, config)`), embedded server startup and HMR context isolation.
 - `src/`: frontend (`Orrery.tsx` physics and SVG starfield, `PlanetGlyph.tsx` body rendering, `DeepSpaceCanvas.tsx`, `InspectorDrawer.tsx`, `ListView.tsx`, `CommandPalette.tsx`, `TopPill.tsx`, and others).
-- `tests/`: 26 Vitest cases covering the core engine, local-service auth/WS, the `DshAdapter` contract and the Host first-run marker.
+- `tests/`: 32 Vitest cases covering the core engine, local-service auth/WS, the `DshAdapter` contract, the Host first-run marker and the `/gravity` command.
 
 The `PluginAdapter` contract:
 
@@ -216,7 +216,7 @@ Staging, diffs, totals, conflicts and suggestions all live in `GravityEngine`; a
 ## Tests and QA
 
 ```bash
-npm test                    # 26 Vitest cases: engine, conflicts, suggestions, HTTP/WS auth and state flow, DshAdapter, Host first run
+npm test                    # 32 Vitest cases: engine, conflicts, suggestions, HTTP/WS auth and state flow, DshAdapter, Host first run, /gravity
 npm run build               # Vite frontend + esbuild CLI/Host bundles
 npm run pack:check          # npm pack --dry-run, inspect the published file list
 node scripts/qa-final.mjs   # requires a running Mock server (--no-open --port 17890 --data-dir .gravity-dev --reset-mock)

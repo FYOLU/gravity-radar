@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GravityEngine } from '../src-core/engine';
 import { DshAdapter } from '../src-core/adapters/dsh';
-import { startGravityServer, type GravityServerHandle } from '../src-server/server';
+import { startGravityServer, openInBrowser, type GravityServerHandle } from '../src-server/server';
 import { markFirstRunOpened, shouldOpenOnFirstRun } from './first-run';
+import { createGravityCommand } from './command';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -18,6 +19,8 @@ export interface GravityPluginConfig {
   autoOpen?: boolean;
   /** Open the star map once, on the first activation after installation. */
   openOnFirstRun?: boolean;
+  /** Register the `/gravity` slash command (default true). */
+  command?: boolean;
   /** Optional override for the context window used in the occupancy gauge. */
   contextWindow?: number;
   /** Optional directory for runtime descriptor, journals and backups. */
@@ -89,5 +92,23 @@ export function apply(ctx: any, config: GravityPluginConfig = {}): void {
     ctx.effect(() => () => { void dispose(); });
   } else if (typeof ctx.on === 'function') {
     ctx.on('dispose', () => { void dispose(); });
+  }
+
+  // `/gravity` reopens the star map in any later session: without it the page
+  // would only be reachable on the very first activation or from a terminal.
+  if (config.command !== false && typeof ctx.inject === 'function') {
+    const definition = createGravityCommand({
+      awaitReady: () => startPromise,
+      snapshot: () => (handle ? { ready: true, url: handle.url, launchUrl: handle.launchUrl } : null),
+      open: (url) => openInBrowser(url),
+    });
+    ctx.inject(['commands'], (commandCtx: any) => {
+      const register = () => commandCtx.commands.register(definition);
+      if (typeof commandCtx.effect === 'function') {
+        commandCtx.effect(register, 'gravity-radar: /gravity command');
+      } else {
+        register();
+      }
+    });
   }
 }

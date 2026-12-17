@@ -27,7 +27,7 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
    npm publish --access public
    ```
 
-   `package.json` 中 `prepack` 会重新构建前端与 CLI/Host bundle；`files` 清单只打包 `dist/`、`web-dist/`、`bin/`、`assets/`、`locale/`、`docs/` 下的详情文档与预览图、`cordis.patch.yml`、`README.md`、`LICENSE` 与 `package.json`，不打包源码、测试、截图库或真实 profile 数据。当前 `npm pack --dry-run` 为 31 个文件、约 533 kB。
+   `package.json` 中 `prepack` 会重新构建前端与 CLI/Host bundle；`files` 清单只打包 `dist/`、`web-dist/`、`bin/`、`assets/`、`locale/`、`docs/` 下的详情文档与预览图、`cordis.patch.yml`、`README.md`、`LICENSE` 与 `package.json`，不打包源码、测试、截图库或真实 profile 数据。当前 `npm pack --dry-run` 为 32 个文件、约 544 kB（含 npm 自动纳入的 `README.en.md`）。
 
 3. **提交目录条目**：已生成真实条目 [`entry.yml`](entry.yml)，复制为 `data/plugins/FYOLU__gravity-radar.yml` 即可；`entry.template.yml` 保留为占位模板。描述中不要夸大未被实现的能力（真实 DSH 模式不支持单工具持久开关与插件级懒加载）。
 4. **验证打包与安装**：

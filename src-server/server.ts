@@ -106,6 +106,28 @@ function sendJson(res: http.ServerResponse, status: number, body: unknown): void
   res.end(text);
 }
 
+/**
+ * Hand a URL to the user's default browser without blocking the Host process.
+ * The launch is best effort: a headless Host, a locked desktop or a missing
+ * handler must never take the Gravity service down, so failures are returned to
+ * the caller instead of thrown.
+ */
+export async function openInBrowser(url: string): Promise<boolean> {
+  try {
+    const { spawn } = await import('node:child_process');
+    if (process.platform === 'win32') {
+      spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    } else if (process.platform === 'darwin') {
+      spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+    } else {
+      spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function startGravityServer(options: GravityServerOptions): Promise<GravityServerHandle> {
   const { engine, webDir } = options;
   const host = options.host ?? '127.0.0.1';
@@ -375,18 +397,8 @@ export async function startGravityServer(options: GravityServerOptions): Promise
   }
 
   if (options.open) {
-    try {
-      const { spawn } = await import('node:child_process');
-      if (process.platform === 'win32') {
-        spawn('cmd', ['/c', 'start', '', launchUrl], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-      } else if (process.platform === 'darwin') {
-        spawn('open', [launchUrl], { detached: true, stdio: 'ignore' }).unref();
-      } else {
-        spawn('xdg-open', [launchUrl], { detached: true, stdio: 'ignore' }).unref();
-      }
-    } catch (error) {
-      if (!options.quiet) console.warn(`[gravity] Could not open the browser automatically: ${(error as Error).message}`);
-    }
+    const opened = await openInBrowser(launchUrl);
+    if (!opened && !options.quiet) console.warn('[gravity] Could not open the browser automatically.');
   }
   options.onReady?.({ url, launchUrl, port: actualPort });
 

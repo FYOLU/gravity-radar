@@ -22,6 +22,7 @@
 - **真实模式的本地服务必须内嵌在 DSH Host 插件里**：外部进程既读不到 `systemPrompt.assemble()` 的实时结果，也无法复用 DSH 的写入锁 / HMR 协调与崩溃恢复语义。
 - **CLI**（`dist/cli.js`）有两个职责：`--mock` 时用 `MockAdapter` 拉起完整服务；无 `--mock` 时读取 `~/.dsh/gravity/runtime.json`，探测存活后打开已运行的实时桥接。检测到有效 DSH profile 但没有桥接时给出明确指引，不擅自修改 profile；没有有效 profile 时自动回退 Mock。
 - **首次启用开箱即用**：Host 启动时若 `openOnFirstRun` 未关闭且 `~/.dsh/gravity/.first-run-opened` 不存在，会在服务就绪后打开一次星图并写入该 0600 标记；之后启动不再弹窗，`autoOpen: true` 仍可强制每次打开。
+- **关闭后随时可重开**：Host 通过 `ctx.inject(['commands'])` 注册 `/gravity` 斜杠命令（`config.command: false` 可关闭），命令等待 Host 就绪后把带一次性令牌的 `launchUrl` 交给默认浏览器，因此不再依赖首次启动标记或终端。星图页面由每次运行生成的 256 位令牌保护，命令只回报普通端口地址，不会把令牌写进会话记录。
 - Host 启动服务时使用 HMR 的 `executing.exit()` 让 HTTP server 及请求回调脱离挂载 Gravity 时的 HMR 事务 AsyncLocalStorage 上下文；`DshAdapter` 调用 `setBundleEnabled` 时也做同样的上下文隔离。否则 DSH 0.3.0-rc.3 的 `hmr.runExclusive` 会把来自 Gravity 的调用识别为嵌套事务并返回 `HMR transactions cannot be nested`。这是本机真实联调发现并修复的关键缺陷，测试见 `tests/dsh-adapter.test.ts` 与真实 DSH 验收。
 
 ## 2. 模块
@@ -38,9 +39,10 @@
 | `src-core/adapters/dsh.ts` | 真实适配器：清单、装配读取、归属推断、备份 profile 文件、调用 `pluginManager`；按真实能力降级 |
 | `src-server/server.ts` | 本地 HTTP/WS、令牌交换、Cookie、Origin/Host 校验、REST、静态资源、CSP、描述文件 |
 | `src-server/cli.ts` | 参数解析、Mock/实时模式选择、浏览器打开、信号退出 |
-| `src-host/index.ts` | DSH `apply(ctx, config)` 入口；启动内嵌服务并在 dispose 时关闭 |
+| `src-host/index.ts` | DSH `apply(ctx, config)` 入口；启动内嵌服务、注册 `/gravity` 命令，并在 dispose 时关闭 |
+| `src-host/command.ts` | `/gravity` 斜杠命令：等待 Host 就绪后把带令牌的链接交给默认浏览器 |
 | `src/` | 前端；`Orrery.tsx` 用单个 rAF 同时驱动物理、镜头、涟漪与流动光点；`PlanetGlyph.tsx` 纯 SVG 天体 |
-| `tests/` | Vitest 26 例：核心、服务鉴权/WS、DshAdapter 契约与 Host 首次启动标记 |
+| `tests/` | Vitest 32 例：核心、服务鉴权/WS、DshAdapter 契约、Host 首次启动标记与 `/gravity` 命令 |
 | `scripts/` | 构建、开发服务、无头浏览器验收与素材渲染 |
 
 ## 3. PluginAdapter 契约
@@ -98,7 +100,7 @@ interface PluginAdapter {
 | 项目 | 结果 |
 |---|---|
 | 类型检查 `npx tsc --noEmit` | 通过 |
-| 单元/集成 `npx vitest run` | 4 文件 26 用例全部通过 |
+| 单元/集成 `npx vitest run` | 5 文件 32 用例全部通过 |
 | 构建 `npm run build` | Vite 产出 `web-dist/`；esbuild 产出 `dist/cli.js`、`dist/host/index.js` |
 | Mock 无头验收 `scripts/qa-final.mjs` | 通过，0 console/page error，0 页面滚动条；见截图 01–08 |
 | 实时安装 | `plugin_manager install_bundle D:\work\others\gravity` → `application: applied` |

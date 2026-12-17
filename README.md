@@ -73,14 +73,14 @@ Mock 模式下“应用变更”会**原子写入 Gravity 自己的演示状态�
 
 从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install`（`prepare` 会自动构建）；[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 也提供与 npm 包内容一致的 `gravity-radar-0.1.0.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动，在 `127.0.0.1` 的随机端口提供本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。
 
-**首次启用会自动打开一次星图**（`openOnFirstRun: true`），并在 `~/.dsh/gravity/.first-run-opened` 留下标记，之后不再自动弹窗；想每次加载 DSH 都打开，把 `cordis.patch.yml` 的 `autoOpen` 设为 `true`。再打开实时星图：
+**首次启用会自动打开一次星图**（`openOnFirstRun: true`），并在 `~/.dsh/gravity/.first-run-opened` 留下标记，之后不再自动弹窗。在任何会话里输入斜杠命令 **`/gravity`**，即可重新打开已运行的星图；想每次加载 DSH 都自动打开，把 `cordis.patch.yml` 的 `autoOpen` 设为 `true`。
+
+也可以在终端里打开（不必经过 DSH）：
 
 ```bash
 node ./bin/gravity.mjs          # 读取 runtime.json，找到已运行的桥接服务并打开浏览器
 # 发布到 npm 后可直接： npx gravity-radar
 ```
-
-也可以将 `cordis.patch.yml` 的 `autoOpen` 改为 `true`，让插件加载时直接弹出浏览器。
 
 **真实读取到的东西（本机实测）**
 
@@ -189,7 +189,7 @@ DSH Host（Gravity bundle · dist/host/index.js）
 - `src-server/`：本地 HTTP/WS 服务、鉴权、静态资源、CLI。
 - `src-host/`：DSH Host 插件入口（`apply(ctx, config)`），内嵌服务启动与 HMR 上下文隔离。
 - `src/`：前端（`Orrery.tsx` 物理与 SVG 星图、`PlanetGlyph.tsx` 天体渲染、`DeepSpaceCanvas.tsx`、`InspectorDrawer.tsx`、`ListView.tsx`、`CommandPalette.tsx`、`TopPill.tsx` 等）。
-- `tests/`：核心引擎、本地服务鉴权/WS、`DshAdapter` 契约与 Host 首次启动标记共 26 个 Vitest 用例。
+- `tests/`：核心引擎、本地服务鉴权/WS、`DshAdapter` 契约、Host 首次启动标记与 `/gravity` 命令共 32 个 Vitest 用例。
 
 `PluginAdapter` 契约：
 
@@ -216,7 +216,7 @@ interface PluginAdapter {
 ## 测试与验收
 
 ```bash
-npm test                    # 26 个 Vitest 用例：引擎、冲突、建议、HTTP/WS 鉴权与状态流、DshAdapter、Host 首次启动
+npm test                    # 32 个 Vitest 用例：引擎、冲突、建议、HTTP/WS 鉴权与状态流、DshAdapter、Host 首次启动、/gravity
 npm run build               # Vite 前端 + esbuild CLI/Host bundle
 npm run pack:check          # npm pack --dry-run，确认发布文件清单
 node scripts/qa-final.mjs   # 需先启动 Mock 服务（--no-open --port 17890 --data-dir .gravity-dev --reset-mock）
