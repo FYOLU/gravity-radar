@@ -4,3 +4,4 @@
       config:
         port: 0
         autoOpen: false
+        openOnFirstRun: true

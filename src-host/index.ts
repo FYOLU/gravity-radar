@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { GravityEngine } from '../src-core/engine';
 import { DshAdapter } from '../src-core/adapters/dsh';
 import { startGravityServer, type GravityServerHandle } from '../src-server/server';
+import { markFirstRunOpened, shouldOpenOnFirstRun } from './first-run';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -15,6 +16,8 @@ export interface GravityPluginConfig {
   port?: number;
   /** Open the default browser when DSH activates the plugin. */
   autoOpen?: boolean;
+  /** Open the star map once, on the first activation after installation. */
+  openOnFirstRun?: boolean;
   /** Optional override for the context window used in the occupancy gauge. */
   contextWindow?: number;
   /** Optional directory for runtime descriptor, journals and backups. */
@@ -29,6 +32,7 @@ export interface GravityPluginConfig {
 export function apply(ctx: any, config: GravityPluginConfig = {}): void {
   const dataDir = config.dataDir
     ?? path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'gravity');
+  const firstRun = shouldOpenOnFirstRun(dataDir, config.openOnFirstRun);
   let handle: GravityServerHandle | undefined;
   let engine: GravityEngine | undefined;
   let disposed = false;
@@ -49,7 +53,7 @@ export function apply(ctx: any, config: GravityPluginConfig = {}): void {
         engine: engine!,
         webDir,
         port: typeof config.port === 'number' && config.port >= 0 ? config.port : 0,
-        open: config.autoOpen === true,
+        open: config.autoOpen === true || firstRun,
         descriptorPath: path.join(dataDir, 'runtime.json'),
         quiet: true,
       });
@@ -66,6 +70,7 @@ export function apply(ctx: any, config: GravityPluginConfig = {}): void {
         await started.close();
         return;
       }
+      if (firstRun) markFirstRunOpened(dataDir);
       console.log(`[gravity] DSH bridge ready: ${started.url}`);
       try { ctx.logger?.info?.(`Gravity radar ready at ${started.url}`); } catch { /* optional logger */ }
     } catch (error) {
