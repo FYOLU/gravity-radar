@@ -10,7 +10,7 @@
 
 ## 快速开始
 
-环境要求：Node.js ≥ 20（本机验证版本 24.19.0）、npm；无头验收脚本需要本机 Chrome 或 Edge。
+环境要求：Node.js ≥ 20（本机验证版本 24.19.0）、npm；无头验收脚本需要本机 Chrome（`GRAVITY_CHROME_PATH` 可覆盖路径）。
 
 ```bash
 cd gravity
