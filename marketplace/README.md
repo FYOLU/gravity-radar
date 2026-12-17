@@ -50,10 +50,10 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 | 详情文档 | [`docs/DETAIL.md`](../docs/DETAIL.md)、[`docs/DETAIL.zh.md`](../docs/DETAIL.zh.md) |
 | 详情预览图 | [`docs/preview.svg`](../docs/preview.svg)（640×300，无文字、无脚本） |
 | 市场卡片 PNG | [`assets/icon-180.png`](../assets/icon-180.png)（可选 `icon` 字段需要位图） |
-| 应用截图清单 | [`screenshots.json`](../screenshots.json)（14 张，路径相对于仓库根） |
+| 应用截图清单 | [`screenshots.json`](../screenshots.json)（8 张，路径相对于仓库根；市场规定 1–8 张） |
 | 条目模板 | [`entry.template.yml`](entry.template.yml) |
 
-`screenshots.json` 的 14 张图为：默认全景、重型行星抽屉、单工具演练、冲突聚焦、引力关联诊断、智能减负演练、命令面板、应用 Toast、列表视图、列表批量演练、跨轨拖拽（完成/进行中）、LIVE 实时星图、LIVE 真实行星抽屉。截图位于 `docs/screenshots/`，为避免 npm 包膨胀不随 tarball 发布，提交前请确认这些文件已经提交到 GitHub 仓库，网络可访问。
+`screenshots.json` 的 8 张图为：默认全景、冲突聚焦、引力关联诊断、智能减负演练、列表视图、跨轨拖拽、LIVE 实时星图、LIVE 真实行星抽屉。截图位于 `docs/screenshots/`，为避免 npm 包膨胀不随 tarball 发布；仓库里的 `docs/screenshots/` 还保留其余场景，可直接点开。提交前确认这些文件已经在 GitHub 仓库中。
 
 ## 上架后建议写进 Release Notes 的已核实事实
 
