@@ -246,7 +246,7 @@ Headless QA uses the local Chrome (`GRAVITY_CHROME_PATH` overrides it) and write
 - Community marketplace entry for `awesome-dsh-plugin`: [`marketplace/entry.yml`](marketplace/entry.yml) (real owner/repo) and template [`marketplace/entry.template.yml`](marketplace/entry.template.yml); submission steps in [`marketplace/README.md`](marketplace/README.md).
 - Storefront screenshot list: [`screenshots.json`](screenshots.json); storefront card PNG: [`assets/icon-180.png`](assets/icon-180.png).
 
-**External actions not taken**: npm publishing (local `npm whoami` returns `ENEEDAUTH`; no npm login) and the `awesome-dsh-plugin/awesome-dsh-plugin` listing PR (the repository must be at least 1 day old and was created today; the PR adds only `data/plugins/FYOLU__gravity-radar.yml`). The GitHub repository is ready; add npm login and submit the PR after tomorrow. This README does not claim the plugin is already in the marketplace.
+**Marketplace PR submitted**: [#23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981) adds only `data/plugins/FYOLU__gravity-radar.yml`. The repository was created on 2026-12-17 and is under the 1-day age bar, so the first gate run fails on age; the catalog's `regate` workflow re-runs every 6 hours and should turn it green after **2026-12-18 20:19 (Asia/Shanghai)** without any action. **npm is still unpublished** (`npm whoami` returns `ENEEDAUTH`; no npm login). This README does not claim the plugin is listed yet.
 
 The official `plugin_market` has no index source configured right now; the community `dshmarket` reads the same listing. To use the official discovery page, add `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json` under **Plugins → Discover → Index sources**.
 

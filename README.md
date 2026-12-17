@@ -246,7 +246,7 @@ node scripts/qa-live-apply.mjs # 真实热切换 + 回滚回归；默认只切�
 - 社区市场 `awesome-dsh-plugin` 的条目：[`marketplace/entry.yml`](marketplace/entry.yml)（真实 owner/repo）与模板：[`marketplace/entry.template.yml`](marketplace/entry.template.yml)；提交流程见 [`marketplace/README.md`](marketplace/README.md)。
 - 市场展示截图清单：[`screenshots.json`](screenshots.json)；市场卡片 PNG：[`assets/icon-180.png`](assets/icon-180.png)。
 
-**尚未执行的外部动作**：npm 发布（本机 `npm whoami` 返回 `ENEEDAUTH`，没有 npm 账号登录）与向 `awesome-dsh-plugin/awesome-dsh-plugin` 提交收录 PR（要求仓库创建满 1 天，本仓库今天刚创建；PR 只新增 `data/plugins/FYOLU__gravity-radar.yml`）。GitHub 仓库已就绪，补上 npm 登录并在明天之后提交 PR 即可。本 README 不声称已进入市场目录。
+**市场收录 PR 已提交**：[#23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981)，只新增 `data/plugins/FYOLU__gravity-radar.yml`。仓库创建于 2026-12-17，尚未满 1 天，因此首轮 CI 会在年龄门槛上失败；该仓库的 `regate` 工作流每 6 小时自动重跑，预计 **2026-12-18 20:19（Asia/Shanghai）** 之后自动转绿并进入评审，无需重新提交。**npm 仍未发布**（本机 `npm whoami` 返回 `ENEEDAUTH`，没有 npm 账号登录）。本 README 不声称已进入市场目录。
 
 官方 `plugin_market` 当前未配置索引源；社区市场 `dshmarket` 可读取同一份收录列表。若要用 DSH 官方发现页，也可在 **插件 → 发现 → 索引源** 添加 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`。
 
