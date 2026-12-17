@@ -1,6 +1,6 @@
 # Gravity · 上架准备与待办
 
-Gravity 的**包、文档、图标、截图、条目模板**已经就绪；由于当前机器没有 npm 发布登录，也没有可用的公开 GitHub 仓库或 PR 凭据，**尚未实际发布到 npm / 合并进市场收录列表**。请勿在未完成下方步骤时声称已上架。
+Gravity 的**源码、文档、图标、截图、GitHub Release 与市场条目**已经就绪：仓库为 [FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar)，已加 `dsh-plugin` topic，[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 附带可安装的 `gravity-radar-0.1.0.tgz`。由于当前机器没有 npm 登录，**尚未发布到 npm**；社区目录 PR 还需等待仓库创建满 1 天，**因此尚未合并进市场收录列表**。请勿在未完成下方步骤时声称已进入市场。
 
 ## 市场收录是什么
 
@@ -18,8 +18,8 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 
 ## 上架前需要你/发布者提供
 
-1. **公开 GitHub 仓库**：把本目录推到你的 GitHub 仓库（包含 commit 历史与可安装代码），并给仓库加 `dsh-plugin` topic。市场自动检查要求仓库至少创建满 1 天。
-2. **npm 登录**：`npm login` 后发布。包名 `gravity-radar` 当前在 npmjs 上未被占用（查询返回 404），但发布前请再次确认：
+1. ~~**公开 GitHub 仓库**~~：已完成，[FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar)，含 3 个 commit、`dsh-plugin` topic 与 v0.1.0 Release。市场自动检查要求仓库创建满 1 天（2026-12-17 创建）。
+2. **npm 登录（未完成）**：`npm login` 后发布。包名 `gravity-radar` 当前在 npmjs 上未被占用（查询返回 404），但发布前请再次确认：
 
    ```bash
    npm whoami
@@ -29,7 +29,7 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 
    `package.json` 中 `prepack` 会重新构建前端与 CLI/Host bundle；`files` 清单只打包 `dist/`、`web-dist/`、`bin/`、`assets/`、`locale/`、`docs/` 下的详情文档与预览图、`cordis.patch.yml`、`README.md`、`LICENSE` 与 `package.json`，不打包源码、测试、截图库或真实 profile 数据。当前 `npm pack --dry-run` 为 31 个文件、约 533 kB。
 
-3. **填写真实 owner/repo**：复制 `marketplace/entry.template.yml` 为 `data/plugins/<owner>__<repo>.yml`，把 `OWNER`、`REPO` 替换成真实值。描述中不要夸大未被实现的能力（真实 DSH 模式不支持单工具持久开关与插件级懒加载）。
+3. **提交目录条目**：已生成真实条目 [`entry.yml`](entry.yml)，复制为 `data/plugins/FYOLU__gravity-radar.yml` 即可；`entry.template.yml` 保留为占位模板。描述中不要夸大未被实现的能力（真实 DSH 模式不支持单工具持久开关与插件级懒加载）。
 4. **验证打包与安装**：
 
    ```bash
@@ -38,7 +38,7 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
    ```
 
    发布后建议在一个干净 DSH profile 中真实安装一次，确认 `engines.dsh` 与详情页显示正常。DSH Desktop 的 `desktop` profile 由 Electron 独占，需在插件页或通过 `plugin_manager install_bundle` 安装；非 `desktop` 的 CLI profile 才可用 `dsh plugin --profile <name> add gravity-radar@0.1.0`。
-5. **提交 PR**：PR 只包含该 YAML 文件（不要手改生成的 README，不要夹带其他条目）。一个 PR 最多 3 条；此项目只有 1 条。维护者可能会按仓库地址调整分类或文案。
+5. **提交 PR（待仓库满 1 天后）**：向 [`awesome-dsh-plugin/awesome-dsh-plugin`](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) fork 后，PR 只包含 `data/plugins/FYOLU__gravity-radar.yml` 一个文件（不要手改生成的 README，不要夹带其他条目）。一个 PR 最多 3 条；此项目只有 1 条。维护者可能会按仓库地址调整分类或文案。
 
 ## 已准备好的市场素材
 

@@ -2,6 +2,8 @@
 
 **Context & Plugin Radar** — 把 DeepSeek Harness（DSH）的插件 Token 占用、工具冲突与上下文健康度，化为一座可体检、可推演、可热插拔的行星轨道星图。
 
+**源码**：[github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**：[v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0)
+
 - 本地优先：服务只绑定 `127.0.0.1`，无外部请求、无遥测、无 CDN 依赖。
 - 双模式、同一引擎：内置 16 个拟真插件的 **Mock 演示星域**，以及运行在 DSH 进程内、读取真实装配结果的 **DSH 实时星域**。
 - 先演练，后落盘：任何切换先进入沙盒预览；应用前自动创建带时间戳的备份；应用后可在 Toast 中一键撤销。
@@ -10,10 +12,11 @@
 
 ## 快速开始
 
-环境要求：Node.js ≥ 20（本机验证版本 24.19.0）、npm；无头验收脚本需要本机 Chrome（`GRAVITY_CHROME_PATH` 可覆盖路径）。
+环境要求：Node.js ≥ 20（本机验证版本 24.19.0）、npm；无头验收脚本需要本机 Chrome（`GRAVITY_CHROME_PATH` 可覆盖路径）。从源码运行：
 
 ```bash
-cd gravity
+git clone https://github.com/FYOLU/gravity-radar.git
+cd gravity-radar
 npm install
 npm run build
 npm start                # = node ./bin/gravity.mjs --mock，自动拉起随机端口并打开浏览器
@@ -65,7 +68,7 @@ Mock 模式下“应用变更”会**原子写入 Gravity 自己的演示状态�
 - 或让 agent 调用 `plugin_manager` 的 `install_bundle`，把工程目录作为本地 `link:` bundle 安装（本机正是这样安装的）；
 - 使用非 `desktop` 的 CLI profile 时，可用 `dsh plugin --profile <name> add <包名或路径>`。
 
-发布到 npm 后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动，在 `127.0.0.1` 的随机端口提供本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。再打开实时星图：
+从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install && npm run build`；[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 也提供与 npm 包内容一致的 `gravity-radar-0.1.0.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动，在 `127.0.0.1` 的随机端口提供本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。再打开实时星图：
 
 ```bash
 node ./bin/gravity.mjs          # 读取 runtime.json，找到已运行的桥接服务并打开浏览器
@@ -232,13 +235,15 @@ node scripts/qa-live-apply.mjs # 真实热切换 + 回滚回归；默认只切�
 
 **本机已完成的验收**：Gravity 已作为 bundle 安装到当前 `desktop` profile 并启用；真实星图与“暂存 → 应用 → 撤销”链路已跑通，profile 已恢复原状；Mock 全链路、单元/集成测试与无头截图验收全部通过。
 
+**GitHub 已发布**：源码与完整截图历史位于 [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar)，仓库已加 `dsh-plugin` topic；[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 附带 `gravity-radar-0.1.0.tgz`。
+
 **上架材料已就绪**：
 
 - 可安装 bundle 包：`gravity-radar@0.1.0`（`dsh.bundle.patch`、`engines.dsh: "^0.3.0-rc.3"`、中英文 locale 标题/描述、详情文档、自研 SVG 图标与 640×300 预览图）。
-- 社区市场 `awesome-dsh-plugin` 的条目模板：[`marketplace/entry.template.yml`](marketplace/entry.template.yml)；提交流程与占位项说明：[`marketplace/README.md`](marketplace/README.md)。
+- 社区市场 `awesome-dsh-plugin` 的条目：[`marketplace/entry.yml`](marketplace/entry.yml)（真实 owner/repo）与模板：[`marketplace/entry.template.yml`](marketplace/entry.template.yml)；提交流程见 [`marketplace/README.md`](marketplace/README.md)。
 - 市场展示截图清单：[`screenshots.json`](screenshots.json)；市场卡片 PNG：[`assets/icon-180.png`](assets/icon-180.png)。
 
-**尚未执行的外部动作**：npm 发布（本机 `npm whoami` 未登录，无发布凭据）与向 `awesome-dsh-plugin/awesome-dsh-plugin` 提交 PR（需要公开 GitHub 仓库、仓库创建满 1 天并加 `dsh-plugin` topic；当前工作区没有远端仓库或 GitHub 凭据）。请按 [`marketplace/README.md`](marketplace/README.md) 填写真实 owner/repo、推送仓库、`npm publish` 后提交仅新增 `data/plugins/<owner>__<repo>.yml` 的 PR。本 README 不声称已上架。
+**尚未执行的外部动作**：npm 发布（本机 `npm whoami` 返回 `ENEEDAUTH`，没有 npm 账号登录）与向 `awesome-dsh-plugin/awesome-dsh-plugin` 提交收录 PR（要求仓库创建满 1 天，本仓库今天刚创建；PR 只新增 `data/plugins/FYOLU__gravity-radar.yml`）。GitHub 仓库已就绪，补上 npm 登录并在明天之后提交 PR 即可。本 README 不声称已进入市场目录。
 
 官方 `plugin_market` 当前未配置索引源；社区市场 `dshmarket` 可读取同一份收录列表。若要用 DSH 官方发现页，也可在 **插件 → 发现 → 索引源** 添加 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`。
 
