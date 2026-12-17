@@ -39,7 +39,7 @@
 | `src-server/cli.ts` | 参数解析、Mock/实时模式选择、浏览器打开、信号退出 |
 | `src-host/index.ts` | DSH `apply(ctx, config)` 入口；启动内嵌服务并在 dispose 时关闭 |
 | `src/` | 前端；`Orrery.tsx` 用单个 rAF 同时驱动物理、镜头、涟漪与流动光点；`PlanetGlyph.tsx` 纯 SVG 天体 |
-| `tests/` | Vitest 22 例：核心、服务鉴权/WS、DshAdapter 契约 |
+| `tests/` | Vitest 24 例：核心、服务鉴权/WS、DshAdapter 契约 |
 | `scripts/` | 构建、开发服务、无头浏览器验收与素材渲染 |
 
 ## 3. PluginAdapter 契约
@@ -89,7 +89,7 @@ interface PluginAdapter {
 - 256-bit 启动令牌只出现在 URL fragment，首次 `POST /api/auth` 用常数时间比较后换 `HttpOnly; SameSite=Strict; Path=/; Max-Age=43200` Cookie；地址栏随即清理。
 - API：除 `/api/auth` 外均需有效会话；非 GET 还要 Origin 匹配（开发模式可用 `GRAVITY_DEV_ORIGINS` 限定放行 Vite 源）。WS `/ws` 同样校验 Host、Origin、Cookie。
 - 静态页面 CSP：`default-src 'self'`、脚本仅 self、禁止被 iframe 嵌入（`frame-ancestors 'none'`）、图片/字体可 data/blob；页面不加载任何第三方资源。
-- 请求体 256KB 上限；运行时描述文件 `runtime.json` 含启动链接，按 0600 写入；关闭时只删除 PID 匹配的描述文件。
+- 请求体 256KB 上限；运行时描述文件 `runtime.json` 含启动链接，按 0600 写入；关闭时只删除 PID 与端口都匹配的描述文件，避免热重载时旧实例误删新实例的 `runtime.json`。
 - 备份不包含凭据文件；README 与抽屉 Schema 摘要均提醒原始提示词可能含运行时路径，不要随截图外传。
 
 ## 7. 验收记录
@@ -97,7 +97,7 @@ interface PluginAdapter {
 | 项目 | 结果 |
 |---|---|
 | 类型检查 `npx tsc --noEmit` | 通过 |
-| 单元/集成 `npx vitest run` | 3 文件 22 用例全部通过 |
+| 单元/集成 `npx vitest run` | 3 文件 24 用例全部通过 |
 | 构建 `npm run build` | Vite 产出 `web-dist/`；esbuild 产出 `dist/cli.js`、`dist/host/index.js` |
 | Mock 无头验收 `scripts/qa-final.mjs` | 通过，0 console/page error，0 页面滚动条；见截图 01–08 |
 | 实时安装 | `plugin_manager install_bundle D:\work\others\gravity` → `application: applied` |

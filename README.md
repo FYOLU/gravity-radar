@@ -181,7 +181,7 @@ DSH Host（Gravity bundle · dist/host/index.js）
 - `src-server/`：本地 HTTP/WS 服务、鉴权、静态资源、CLI。
 - `src-host/`：DSH Host 插件入口（`apply(ctx, config)`），内嵌服务启动与 HMR 上下文隔离。
 - `src/`：前端（`Orrery.tsx` 物理与 SVG 星图、`PlanetGlyph.tsx` 天体渲染、`DeepSpaceCanvas.tsx`、`InspectorDrawer.tsx`、`ListView.tsx`、`CommandPalette.tsx`、`TopPill.tsx` 等）。
-- `tests/`：核心引擎、本地服务鉴权/WS、`DshAdapter` 契约共 22 个 Vitest 用例。
+- `tests/`：核心引擎、本地服务鉴权/WS、`DshAdapter` 契约共 24 个 Vitest 用例。
 
 `PluginAdapter` 契约：
 
@@ -208,7 +208,7 @@ interface PluginAdapter {
 ## 测试与验收
 
 ```bash
-npm test                    # 22 个 Vitest 用例：引擎、冲突、建议、HTTP/WS 鉴权与状态流、DshAdapter
+npm test                    # 24 个 Vitest 用例：引擎、冲突、建议、HTTP/WS 鉴权与状态流、DshAdapter
 npm run build               # Vite 前端 + esbuild CLI/Host bundle
 npm run pack:check          # npm pack --dry-run，确认发布文件清单
 node scripts/qa-final.mjs   # 需先启动 Mock 服务（--no-open --port 17890 --data-dir .gravity-dev --reset-mock）

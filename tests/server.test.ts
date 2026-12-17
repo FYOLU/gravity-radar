@@ -64,6 +64,24 @@ describe('Gravity local HTTP + WebSocket service', () => {
     expect(fs.existsSync(stateFile)).toBe(false);
   });
 
+  it('keeps a newer runtime descriptor written by a replacement instance', async () => {
+    await boot();
+    const descriptorPath = path.join(dir, 'runtime.json');
+    const current = JSON.parse(fs.readFileSync(descriptorPath, 'utf8'));
+    fs.writeFileSync(descriptorPath, JSON.stringify({ ...current, port: current.port + 1, url: 'http://127.0.0.1:1' }, null, 2));
+    await handle?.close();
+    handle = undefined;
+    expect(fs.existsSync(descriptorPath)).toBe(true);
+  });
+
+  it('removes its own runtime descriptor on a normal close', async () => {
+    await boot();
+    const descriptorPath = path.join(dir, 'runtime.json');
+    await handle?.close();
+    handle = undefined;
+    expect(fs.existsSync(descriptorPath)).toBe(false);
+  });
+
   it('rejects missing, malformed and wrong credentials; requires a matching Origin for mutations', async () => {
     const { url, token } = await boot();
     expect((await fetch(`${url}/api/state`)).status).toBe(401);

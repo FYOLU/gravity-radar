@@ -401,7 +401,9 @@ export async function startGravityServer(options: GravityServerOptions): Promise
     if (options.descriptorPath) {
       try {
         const current = JSON.parse(fs.readFileSync(options.descriptorPath, 'utf8'));
-        if (current.pid === process.pid) fs.rmSync(options.descriptorPath, { force: true });
+        // A hot reload can start the replacement server before this instance
+        // finishes disposing. Only remove the descriptor this instance wrote.
+        if (current.pid === process.pid && current.port === actualPort) fs.rmSync(options.descriptorPath, { force: true });
       } catch { /* ignore */ }
     }
     await engine.close?.();
