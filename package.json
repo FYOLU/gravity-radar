@@ -2,6 +2,23 @@
   "name": "gravity-radar",
   "version": "0.1.0",
   "description": "Gravity · Context & Plugin Radar — a planetary orrery for DeepSeek Harness plugin and context health.",
+  "author": "FYOLU",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FYOLU/gravity-radar.git"
+  },
+  "homepage": "https://github.com/FYOLU/gravity-radar#readme",
+  "bugs": {
+    "url": "https://github.com/FYOLU/gravity-radar/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "context",
+    "visualization",
+    "orrery"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/host/index.js",
