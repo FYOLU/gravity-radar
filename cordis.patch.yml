@@ -1,0 +1,6 @@
+- insert:
+    - id: gravity-radar
+      name: gravity-radar
+      config:
+        port: 0
+        autoOpen: false

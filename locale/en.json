@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Gravity · Context & Plugin Radar",
+    "description": "Turns DeepSeek Harness plugin token footprint, tool conflicts and context health into a planetary orrery. Inspect the map or catalogue, diagnose gravity links, stage sandbox changes, apply a slimming plan, and roll back with a timestamped backup. After enabling, open the local loopback link printed by the Gravity launcher. In live DSH mode, tool and prompt ownership is inferred, per-tool switches are hidden, and plugin-level lazy loading is disabled because DSH exposes no such interface.",
+    "detail": "docs/DETAIL.md"
+  }
+}

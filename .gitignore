@@ -1,0 +1,14 @@
+node_modules/
+.npm-cache/
+.gravity-dev/
+dist/
+web-dist/
+
+# local QA output that is not part of the curated gallery
+docs/screenshots/_*.png
+docs/screenshots/qa-*.png
+
+*.log
+*.tgz
+.DS_Store
+Thumbs.db

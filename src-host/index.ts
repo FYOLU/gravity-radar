@@ -1,0 +1,88 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GravityEngine } from '../src-core/engine';
+import { DshAdapter } from '../src-core/adapters/dsh';
+import { startGravityServer, type GravityServerHandle } from '../src-server/server';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+export const name = 'gravity-radar';
+
+export interface GravityPluginConfig {
+  /** 0 lets the OS pick a free loopback port. */
+  port?: number;
+  /** Open the default browser when DSH activates the plugin. */
+  autoOpen?: boolean;
+  /** Optional override for the context window used in the occupancy gauge. */
+  contextWindow?: number;
+  /** Optional directory for runtime descriptor, journals and backups. */
+  dataDir?: string;
+}
+
+/**
+ * DSH Host half of Gravity. It hosts the local visualization service inside the
+ * running DSH process so DshAdapter can read live prompt assembly and reuse
+ * plugin-manager atomic writes + HMR. The server binds to 127.0.0.1 only.
+ */
+export function apply(ctx: any, config: GravityPluginConfig = {}): void {
+  const dataDir = config.dataDir
+    ?? path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'gravity');
+  let handle: GravityServerHandle | undefined;
+  let engine: GravityEngine | undefined;
+  let disposed = false;
+
+  const startPromise = (async () => {
+    try {
+      fs.mkdirSync(dataDir, { recursive: true });
+      const adapter = new DshAdapter({
+        ctx,
+        contextWindow: typeof config.contextWindow === 'number' && config.contextWindow > 0 ? config.contextWindow : undefined,
+        dataDir,
+        dshVersion: '0.3.0-rc.3',
+      });
+      engine = new GravityEngine({ adapter, dataDir });
+      await engine.init();
+      const webDir = fileURLToPath(new URL('../../web-dist', import.meta.url));
+      const beginServer = () => startGravityServer({
+        engine: engine!,
+        webDir,
+        port: typeof config.port === 'number' && config.port >= 0 ? config.port : 0,
+        open: config.autoOpen === true,
+        descriptorPath: path.join(dataDir, 'runtime.json'),
+        quiet: true,
+      });
+      // Detach the HTTP server (and every request listener it creates) from the
+      // HMR transaction context that mounted this plugin. Otherwise mutation
+      // handlers inherit that context and pluginManager rejects nested calls.
+      const hmr = (() => { try { return ctx.get?.('hmr'); } catch { return undefined; } })();
+      const executing = hmr?.executing;
+      const started: GravityServerHandle = typeof executing?.exit === 'function'
+        ? await executing.exit(beginServer)
+        : await beginServer();
+      handle = started;
+      if (disposed) {
+        await started.close();
+        return;
+      }
+      console.log(`[gravity] DSH bridge ready: ${started.url}`);
+      try { ctx.logger?.info?.(`Gravity radar ready at ${started.url}`); } catch { /* optional logger */ }
+    } catch (error) {
+      console.error('[gravity] DSH bridge failed to start:', error);
+    }
+  })();
+
+  const dispose = async () => {
+    disposed = true;
+    try { await startPromise; } catch { /* already logged */ }
+    try { await handle?.close(); } catch { /* ignore */ }
+    void engine;
+  };
+
+  if (typeof ctx.effect === 'function') {
+    ctx.effect(() => () => { void dispose(); });
+  } else if (typeof ctx.on === 'function') {
+    ctx.on('dispose', () => { void dispose(); });
+  }
+}
