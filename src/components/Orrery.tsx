@@ -306,14 +306,26 @@ export function Orrery(props: OrreryProps) {
 
   /* Resize handling. */
   useEffect(() => {
-    const onResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+    const svg = svgRef.current;
+    const measure = () => {
+      const rect = svg?.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect?.width || window.innerWidth));
+      const h = Math.max(1, Math.round(rect?.height || window.innerHeight));
       sizeRef.current = { w, h };
       setSize({ w, h });
     };
+    const onResize = () => {
+      measure();
+    };
+    // The sidebar panel is a column of the window: measure the SVG itself.
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' && svg ? new ResizeObserver(measure) : null;
+    observer?.observe(svg as Element);
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      observer?.disconnect();
+    };
   }, []);
 
   /* Reset the camera smoothly when asked. */

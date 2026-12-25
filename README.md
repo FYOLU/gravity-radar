@@ -4,13 +4,15 @@
 
 **Context & Plugin Radar** — 把 DeepSeek Harness（DSH）的插件 Token 占用、工具冲突与上下文健康度，化为一座可体检、可推演、可热插拔的行星轨道星图。
 
-**源码**：[github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**：[v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0)
+**源码**：[github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**：[v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0)
 
 - 本地优先：服务只绑定 `127.0.0.1`，无外部请求、无遥测、无 CDN 依赖。
 - 双模式、同一引擎：内置 16 个拟真插件的 **Mock 演示星域**，以及运行在 DSH 进程内、读取真实装配结果的 **DSH 实时星域**。
 - 先演练，后落盘：任何切换先进入沙盒预览；应用前自动创建带时间戳的备份；应用后可在 Toast 中一键撤销。
 
 ![Gravity 全景星图](docs/screenshots/01-panorama.png)
+
+> **0.2.0 起，Gravity 是 DSH 原生侧边栏面板**：启用后点击左侧边栏全局面板区的 **Gravity**，星图直接在 DSH 主面板里打开——不再跳转浏览器页面，也不再依赖首次启用时的一次性弹窗。在任意会话输入 `/gravity` 也会直接切到该面板。
 
 ## 快速开始
 
@@ -71,9 +73,9 @@ Mock 模式下“应用变更”会**原子写入 Gravity 自己的演示状态�
 - 或让 agent 调用 `plugin_manager` 的 `install_bundle`，把工程目录作为本地 `link:` bundle 安装（本机正是这样安装的）；
 - 使用非 `desktop` 的 CLI profile 时，可用 `dsh plugin --profile <name> add <包名或路径>`。
 
-从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install`（`prepare` 会自动构建）；[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 也提供与 npm 包内容一致的 `gravity-radar-0.1.0.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动，在 `127.0.0.1` 的随机端口提供本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。
+从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install`（`prepare` 会自动构建）；[Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) 也提供与 npm 包内容一致的 `gravity-radar-0.2.0.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动：侧边栏面板通过 DSH 自己的连接（`/api/gravity/*`）在 DSH 页面内直接读取实时数据；同时仍在 `127.0.0.1` 的随机端口保留本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。
 
-**首次启用会自动打开一次星图**（`openOnFirstRun: true`），并在 `~/.dsh/gravity/.first-run-opened` 留下标记，之后不再自动弹窗。在任何会话里输入斜杠命令 **`/gravity`**，即可重新打开已运行的星图；想每次加载 DSH 都自动打开，把 `cordis.patch.yml` 的 `autoOpen` 设为 `true`。
+**日常使用都在 DSH 里完成**：启用后，左侧边栏的全局面板区会出现 **Gravity** 入口（与「插件」「上下文洞察」同一区），点击即在主面板中展开星图；在任意会话输入斜杠命令 **`/gravity`**（客户端命令）也会切到该面板。0.2.0 不再在首次启用时自动打开浏览器；只有显式把 `cordis.patch.yml` 的 `autoOpen` 设为 `true` 时才会打开独立的 loopback 页面（旧版浏览器页面仍可用）。
 
 也可以在终端里打开（不必经过 DSH）：
 
@@ -187,9 +189,10 @@ DSH Host（Gravity bundle · dist/host/index.js）
 
 - `src-core/`：与 UI 无关的数据模型、`PluginAdapter` 契约、`MockAdapter`、`DshAdapter`、冲突引擎、减负建议、`GravityEngine`。
 - `src-server/`：本地 HTTP/WS 服务、鉴权、静态资源、CLI。
-- `src-host/`：DSH Host 插件入口（`apply(ctx, config)`），内嵌服务启动与 HMR 上下文隔离。
+- `src-host/`：DSH Host 插件入口（`apply(ctx, config)`），内嵌服务启动与 HMR 上下文隔离；`embedded-api.ts` 提供侧边栏面板用的 `/api/gravity/*` 精确 fetch 路由。
+- `src-client/`：DSH Client 插件入口（`window.__ModuleLoader__.load` 工厂）——在 `sidebar.panellist` 注册 Gravity 入口、在 `main` 注册星图面板；Shadow DOM 隔离样式，并复用同一套 React 前端。
 - `src/`：前端（`Orrery.tsx` 物理与 SVG 星图、`PlanetGlyph.tsx` 天体渲染、`DeepSpaceCanvas.tsx`、`InspectorDrawer.tsx`、`ListView.tsx`、`CommandPalette.tsx`、`TopPill.tsx` 等）。
-- `tests/`：核心引擎、本地服务鉴权/WS、`DshAdapter` 契约、Host 首次启动标记与 `/gravity` 命令共 32 个 Vitest 用例。
+- `tests/`：核心引擎、本地服务鉴权/WS、`DshAdapter` 契约与 `/api/gravity` 面板路由共 30 个 Vitest 用例。
 
 `PluginAdapter` 契约：
 
@@ -216,8 +219,8 @@ interface PluginAdapter {
 ## 测试与验收
 
 ```bash
-npm test                    # 32 个 Vitest 用例：引擎、冲突、建议、HTTP/WS 鉴权与状态流、DshAdapter、Host 首次启动、/gravity
-npm run build               # Vite 前端 + esbuild CLI/Host bundle
+npm test                    # 30 个 Vitest 用例：引擎、冲突、建议、HTTP/WS 鉴权与状态流、DshAdapter、/api/gravity 面板路由
+npm run build               # Vite 前端 + esbuild client bundle + CLI/Host bundle
 npm run pack:check          # npm pack --dry-run，确认发布文件清单
 node scripts/qa-final.mjs   # 需先启动 Mock 服务（--no-open --port 17890 --data-dir .gravity-dev --reset-mock）
 node scripts/qa-live.mjs    # 需已安装并启用 Gravity DSH 插件；读取实时桥接并截图

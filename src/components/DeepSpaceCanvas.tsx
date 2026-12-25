@@ -47,8 +47,12 @@ export function DeepSpaceCanvas() {
     const ctx = canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
     if (!ctx) return;
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    // Measure the canvas itself: in the DSH sidebar panel the app is a column
+    // of the window, not the whole viewport.
+    let width = canvas.clientWidth || window.innerWidth;
+    let height = canvas.clientHeight || window.innerHeight;
+    let originX = 0;
+    let originY = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2.4);
     const random = mulberry32(0x47_52_41_56);
     const stars: Star[] = [];
@@ -80,18 +84,19 @@ export function DeepSpaceCanvas() {
     let visible = true;
 
     const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width || window.innerWidth));
+      height = Math.max(1, Math.round(rect.height || window.innerHeight));
+      originX = rect.left;
+      originY = rect.top;
       dpr = Math.min(window.devicePixelRatio || 1, 2.4);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      pointerTarget.x = (event.clientX / Math.max(1, width) - 0.5) * 2;
-      pointerTarget.y = (event.clientY / Math.max(1, height) - 0.5) * 2;
+      pointerTarget.x = ((event.clientX - originX) / Math.max(1, width) - 0.5) * 2;
+      pointerTarget.y = ((event.clientY - originY) / Math.max(1, height) - 0.5) * 2;
     };
     const onVisibility = () => { visible = !document.hidden; };
     const onResize = () => { resize(); if (reduced) draw(performance.now()); };
@@ -178,11 +183,14 @@ export function DeepSpaceCanvas() {
     last = performance.now();
     draw(last);
     if (!reduced) raf = requestAnimationFrame(loop);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { resize(); if (reduced) draw(performance.now()); }) : null;
+    observer?.observe(canvas);
     window.addEventListener('resize', onResize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelAnimationFrame(raf);
+      observer?.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', onVisibility);

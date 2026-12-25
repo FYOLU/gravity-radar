@@ -1,1 +1,3 @@
 ![Gravity radar: mineral-toned planets on deep-space orbits around a central context sun, joined by gravity-link arcs](preview.svg)
+
+Gravity is a native DeepSeek Harness sidebar panel: after enabling, click **Gravity** in the left sidebar's global panel list (or type `/gravity` in a session). The star map renders inside the DSH main panel — there is no browser tab and no separate origin to visit. It shows plugin token footprint, tool semantic overlap and context health as a planetary orrery; stage a change to rehearse it, apply with a timestamped backup, and roll back from the toast. Live-mode limits are stated in the panel: attribution is inferred and DSH offers no per-tool switch or plugin-level lazy loading.

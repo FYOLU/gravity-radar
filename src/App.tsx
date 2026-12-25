@@ -9,15 +9,20 @@ import { ListView } from './components/ListView';
 import { Orrery, type FocusRequest, type Selection } from './components/Orrery';
 import { TopControls } from './components/TopControls';
 import { TopPill } from './components/TopPill';
-import { useGravity } from './lib/useGravity';
+import { useGravity, type GravityTransportOptions } from './lib/useGravity';
 import { useReducedMotion } from './lib/useReducedMotion';
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : '发生了未知错误';
 }
 
-export default function App() {
-  const { state, status, error, actions } = useGravity();
+export interface AppProps {
+  /** Omit in the standalone page; the sidebar panel passes its DSH API transport. */
+  transport?: GravityTransportOptions;
+}
+
+export default function App({ transport }: AppProps = {}) {
+  const { state, status, error, actions } = useGravity(transport);
   const reducedMotion = useReducedMotion();
   const [selection, setSelection] = useState<Selection>(null);
   const [viewMode, setViewMode] = useState<'orrery' | 'list'>('orrery');

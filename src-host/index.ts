@@ -4,22 +4,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GravityEngine } from '../src-core/engine';
 import { DshAdapter } from '../src-core/adapters/dsh';
-import { startGravityServer, openInBrowser, type GravityServerHandle } from '../src-server/server';
-import { markFirstRunOpened, shouldOpenOnFirstRun } from './first-run';
-import { createGravityCommand } from './command';
+import { startGravityServer, type GravityServerHandle } from '../src-server/server';
+import { createGravityFetchRoutes } from './embedded-api';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export const name = 'gravity-radar';
 
 export interface GravityPluginConfig {
-  /** 0 lets the OS pick a free loopback port. */
+  /** 0 lets the OS pick a free loopback port for the optional standalone server. */
   port?: number;
-  /** Open the default browser when DSH activates the plugin. */
+  /** Open the default browser when DSH activates the plugin (off by default). */
   autoOpen?: boolean;
-  /** Open the star map once, on the first activation after installation. */
+  /** Legacy first-run browser launch switch (off by default in 0.2.0). */
   openOnFirstRun?: boolean;
-  /** Register the `/gravity` slash command (default true). */
+  /** Legacy `/gravity` host command switch (the client owns the command now). */
   command?: boolean;
   /** Optional override for the context window used in the occupancy gauge. */
   contextWindow?: number;
@@ -28,14 +27,19 @@ export interface GravityPluginConfig {
 }
 
 /**
- * DSH Host half of Gravity. It hosts the local visualization service inside the
- * running DSH process so DshAdapter can read live prompt assembly and reuse
- * plugin-manager atomic writes + HMR. The server binds to 127.0.0.1 only.
+ * DSH Host half of Gravity.
+ *
+ * 0.2.0 is a native DSH sidebar tool: the Client half registers a `main` panel
+ * and its `sidebar.panellist` entry, and reaches this Host half through exact
+ * `/api/gravity/*` fetch routes registered on DSH's own connection. No browser
+ * tab is opened and no separate origin is needed.
+ *
+ * The opt-in loopback HTTP server remains for the standalone page and the CLI
+ * (`autoOpen: true` still opens it explicitly).
  */
 export function apply(ctx: any, config: GravityPluginConfig = {}): void {
   const dataDir = config.dataDir
     ?? path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'gravity');
-  const firstRun = shouldOpenOnFirstRun(dataDir, config.openOnFirstRun);
   let handle: GravityServerHandle | undefined;
   let engine: GravityEngine | undefined;
   let disposed = false;
@@ -56,7 +60,7 @@ export function apply(ctx: any, config: GravityPluginConfig = {}): void {
         engine: engine!,
         webDir,
         port: typeof config.port === 'number' && config.port >= 0 ? config.port : 0,
-        open: config.autoOpen === true || firstRun,
+        open: config.autoOpen === true,
         descriptorPath: path.join(dataDir, 'runtime.json'),
         quiet: true,
       });
@@ -73,7 +77,6 @@ export function apply(ctx: any, config: GravityPluginConfig = {}): void {
         await started.close();
         return;
       }
-      if (firstRun) markFirstRunOpened(dataDir);
       console.log(`[gravity] DSH bridge ready: ${started.url}`);
       try { ctx.logger?.info?.(`Gravity radar ready at ${started.url}`); } catch { /* optional logger */ }
     } catch (error) {
@@ -94,21 +97,35 @@ export function apply(ctx: any, config: GravityPluginConfig = {}): void {
     ctx.on('dispose', () => { void dispose(); });
   }
 
-  // `/gravity` reopens the star map in any later session: without it the page
-  // would only be reachable on the very first activation or from a terminal.
-  if (config.command !== false && typeof ctx.inject === 'function') {
-    const definition = createGravityCommand({
-      awaitReady: () => startPromise,
-      snapshot: () => (handle ? { ready: true, url: handle.url, launchUrl: handle.launchUrl } : null),
-      open: (url) => openInBrowser(url),
-    });
-    ctx.inject(['commands'], (commandCtx: any) => {
-      const register = () => commandCtx.commands.register(definition);
-      if (typeof commandCtx.effect === 'function') {
-        commandCtx.effect(register, 'gravity-radar: /gravity command');
-      } else {
-        register();
-      }
+  // The sidebar panel's data plane: same-origin exact fetch routes on DSH's
+  // own connection. `connection` is optional so the plugin still loads in
+  // host-only profiles (the standalone HTTP server above keeps working).
+  if (typeof ctx.inject === 'function') {
+    ctx.inject(['connection'], (connectionCtx: any) => {
+      if (!connectionCtx?.connection?.fetch?.register) return;
+      const install = () => {
+        let alive = true;
+        const disposers: Array<() => Promise<void>> = [];
+        void startPromise.then(async () => {
+          if (!alive || !engine) return;
+          for (const route of createGravityFetchRoutes(engine)) {
+            if (!alive) break;
+            try {
+              disposers.push(await connectionCtx.connection.fetch.register(route));
+            } catch (error) {
+              console.error('[gravity] could not register panel route', route.path, error);
+            }
+          }
+        }).catch(() => { /* start path already logged */ });
+        return () => {
+          alive = false;
+          for (const d of disposers) {
+            try { void Promise.resolve(d()).catch(() => {}); } catch { /* ignore */ }
+          }
+        };
+      };
+      if (typeof connectionCtx.effect === 'function') connectionCtx.effect(install, 'gravity-radar: panel API');
+      else install();
     });
   }
 }

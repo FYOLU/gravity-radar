@@ -4,13 +4,15 @@
 
 **Context & Plugin Radar** — turns the plugin token footprint, tool conflicts and context health of DeepSeek Harness (DSH) into a planetary orrery you can inspect, rehearse and hot-swap.
 
-**Source**: [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**: [v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0)
+**Source**: [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**: [v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0)
 
 - **Local-first**: the HTTP/WS server binds to `127.0.0.1` only. No external requests, no telemetry, no CDN.
 - **Two modes, one engine**: a built-in **Mock starfield** with 16 realistic plugins, and a **DSH live starfield** that runs inside the DSH process and reads the real assembled context.
 - **Rehearse before writing**: every change enters a sandbox preview first. Applying creates a timestamped backup; the toast lets you undo with one click.
 
 ![Gravity panorama](docs/screenshots/01-panorama.png)
+
+> **Since 0.2.0, Gravity is a native DSH sidebar panel**: after enabling, click **Gravity** in the sidebar's global panel list and the star map opens directly in the DSH main panel — no browser tab, no one-off first-run popup. Typing `/gravity` in any session switches to the same panel.
 
 ## Quick start
 
@@ -71,9 +73,9 @@ This project is a DSH bundle (`dsh.bundle.patch` plus a Host entry). On **DSH De
 - or let an agent call `plugin_manager`'s `install_bundle` to install the project directory as a local `link:` bundle (how it is installed here);
 - with a non-`desktop` CLI profile, use `dsh plugin --profile <name> add <package-or-path>`.
 
-To install from GitHub, `git clone` and run `npm install` (`prepare` builds automatically); [Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) also provides `gravity-radar-0.1.0.tgz` with the same contents as the npm package. npm has not been published yet, so package-name installs will follow later. Once enabled, the Host half starts with DSH, serves on a random `127.0.0.1` port and writes the launch link to `~/.dsh/gravity/runtime.json`.
+To install from GitHub, `git clone` and run `npm install` (`prepare` builds automatically); [Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) also provides `gravity-radar-0.2.0.tgz` with the same contents as the npm package. npm has not been published yet, so package-name installs will follow later. Once enabled, the Host half starts with DSH: the sidebar panel reads live state through DSH's own connection (`/api/gravity/*`) inside the DSH page; the optional loopback server still binds a random `127.0.0.1` port and writes the launch link to `~/.dsh/gravity/runtime.json`.
 
-**The first activation opens the starfield once** (`openOnFirstRun: true`) and leaves `~/.dsh/gravity/.first-run-opened`, so later DSH starts stay quiet. Type the **`/gravity`** slash command in any session to reopen the running starfield; set `autoOpen` to `true` in `cordis.patch.yml` if you want a tab on every activation.
+**Everyday use stays inside DSH**: after enabling, **Gravity** appears in the sidebar's global panel list (next to Plugins and Context insight) — click it to open the star map in the main panel. Typing the **`/gravity`** slash command (a client command) in any session switches to that panel too. 0.2.0 no longer opens a browser tab on first activation; set `autoOpen` to `true` in `cordis.patch.yml` only if you explicitly want the old standalone loopback page.
 
 You can also open it from a terminal, without going through DSH:
 
@@ -187,9 +189,10 @@ DSH Host (Gravity bundle · dist/host/index.js)
 
 - `src-core/`: UI-agnostic data model, the `PluginAdapter` contract, `MockAdapter`, `DshAdapter`, the conflict engine, slimming suggestions and `GravityEngine`.
 - `src-server/`: local HTTP/WS server, auth, static assets and CLI.
-- `src-host/`: the DSH Host plugin entry (`apply(ctx, config)`), embedded server startup and HMR context isolation.
+- `src-host/`: the DSH Host plugin entry (`apply(ctx, config)`), embedded server startup and HMR context isolation; `embedded-api.ts` provides the `/api/gravity/*` exact fetch routes for the sidebar panel.
+- `src-client/`: the DSH Client plugin entry (`window.__ModuleLoader__.load` factory) — registers the Gravity entry in `sidebar.panellist` and the star map in `main`; a Shadow DOM island isolates the styles and reuses the same React frontend.
 - `src/`: frontend (`Orrery.tsx` physics and SVG starfield, `PlanetGlyph.tsx` body rendering, `DeepSpaceCanvas.tsx`, `InspectorDrawer.tsx`, `ListView.tsx`, `CommandPalette.tsx`, `TopPill.tsx`, and others).
-- `tests/`: 32 Vitest cases covering the core engine, local-service auth/WS, the `DshAdapter` contract, the Host first-run marker and the `/gravity` command.
+- `tests/`: 30 Vitest cases covering the core engine, local-service auth/WS, the `DshAdapter` contract and the `/api/gravity` panel routes.
 
 The `PluginAdapter` contract:
 
@@ -216,8 +219,8 @@ Staging, diffs, totals, conflicts and suggestions all live in `GravityEngine`; a
 ## Tests and QA
 
 ```bash
-npm test                    # 32 Vitest cases: engine, conflicts, suggestions, HTTP/WS auth and state flow, DshAdapter, Host first run, /gravity
-npm run build               # Vite frontend + esbuild CLI/Host bundles
+npm test                    # 30 Vitest cases: engine, conflicts, suggestions, HTTP/WS auth and state flow, DshAdapter, /api/gravity panel routes
+npm run build               # Vite frontend + esbuild client bundle + CLI/Host bundles
 npm run pack:check          # npm pack --dry-run, inspect the published file list
 node scripts/qa-final.mjs   # requires a running Mock server (--no-open --port 17890 --data-dir .gravity-dev --reset-mock)
 node scripts/qa-live.mjs    # requires an installed, enabled Gravity DSH plugin; reads the live bridge and screenshots

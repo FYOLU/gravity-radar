@@ -1,6 +1,6 @@
 {
   "name": "gravity-radar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Gravity · Context & Plugin Radar — a planetary orrery for DeepSeek Harness plugin and context health.",
   "author": "FYOLU",
   "repository": {
@@ -24,6 +24,7 @@
   "main": "./dist/host/index.js",
   "exports": {
     ".": "./dist/host/index.js",
+    "./client": "./dist/client/index.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./assets/icon.svg",
     "./package.json": "./package.json"
@@ -49,6 +50,14 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-commands",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
     }
   },
   "engines": {
@@ -59,8 +68,9 @@
     "dev": "concurrently -k -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "node scripts/dev-server.mjs",
     "dev:web": "vite",
-    "build": "npm run build:web && npm run build:server",
+    "build": "npm run build:web && npm run build:client && npm run build:server",
     "build:web": "vite build",
+    "build:client": "node scripts/build-client.mjs",
     "build:server": "node scripts/build-server.mjs",
     "prepare": "npm run build",
     "start": "node ./bin/gravity.mjs --mock",
