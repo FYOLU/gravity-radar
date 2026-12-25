@@ -243,15 +243,15 @@ node scripts/qa-live-apply.mjs # 真实热切换 + 回滚回归；默认只切�
 
 **本机已完成的验收**：Gravity 已作为 bundle 安装到当前 `desktop` profile 并启用；真实星图与“暂存 → 应用 → 撤销”链路已跑通，profile 已恢复原状；Mock 全链路、单元/集成测试与无头截图验收全部通过。
 
-**GitHub 已发布**：源码与完整截图历史位于 [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar)，仓库已加 `dsh-plugin` topic；[Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) 附带 `gravity-radar-0.1.0.tgz`。
+**GitHub 已发布**：源码与完整截图历史位于 [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar)，仓库已加 `dsh-plugin` topic；[Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) 附带 `gravity-radar-0.2.0.tgz`（SHA-256: `d79a6a4a38755bc14a75c778d3c1d49a27a8efcaa3bdb92d75df9b1f4448878d`）。
 
 **上架材料已就绪**：
 
-- 可安装 bundle 包：`gravity-radar@0.1.0`（`dsh.bundle.patch`、`engines.dsh: "^0.3.0-rc.3"`、中英文 locale 标题/描述、详情文档、自研 SVG 图标与 640×300 预览图）。
+- 可安装 bundle 包：`gravity-radar@0.2.0`（`dsh.bundle.patch`、`dsh.client` 客户端入口、`engines.dsh: "^0.3.0-rc.3"`、中英文 locale 标题/描述、详情文档、自研 SVG 图标与 640×300 预览图）。
 - 社区市场 `awesome-dsh-plugin` 的条目：[`marketplace/entry.yml`](marketplace/entry.yml)（真实 owner/repo）与模板：[`marketplace/entry.template.yml`](marketplace/entry.template.yml)；提交流程见 [`marketplace/README.md`](marketplace/README.md)。
 - 市场展示截图清单：[`screenshots.json`](screenshots.json)；市场卡片 PNG：[`assets/icon-180.png`](assets/icon-180.png)。
 
-**市场收录 PR 已提交**：[#23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981)，只新增 `data/plugins/FYOLU__gravity-radar.yml`。仓库创建于 2026-12-17，尚未满 1 天，因此首轮 CI 会在年龄门槛上失败；该仓库的 `regate` 工作流每 6 小时自动重跑，预计 **2026-12-18 20:19（Asia/Shanghai）** 之后自动转绿并进入评审，无需重新提交。**npm 仍未发布**（本机 `npm whoami` 返回 `ENEEDAUTH`，没有 npm 账号登录）。本 README 不声称已进入市场目录。
+**DSH 插件市场已收录**：`awesome-dsh-plugin` 的条目 `data/plugins/FYOLU__gravity-radar.yml` 由 [PR #23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981) 添加，并于 2026-12-21 合并。**v0.2.0 的条目更新 PR**：[#26525](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26525)，仅改自己的条目：`tarball` 指向 v0.2.0，描述改为原生侧边栏面板。**npm 仍未发布**（本机 `npm whoami` 返回 `ENEEDAUTH`，没有 npm 账号登录）。
 
 官方 `plugin_market` 当前未配置索引源；社区市场 `dshmarket` 可读取同一份收录列表。若要用 DSH 官方发现页，也可在 **插件 → 发现 → 索引源** 添加 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`。
 

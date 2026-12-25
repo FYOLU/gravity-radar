@@ -243,15 +243,15 @@ Headless QA uses the local Chrome (`GRAVITY_CHROME_PATH` overrides it) and write
 
 **Verified locally**: Gravity is installed as a bundle in the current `desktop` profile and enabled; the live starfield and the stage → apply → undo path have been exercised, and the profile was restored. The full Mock flow, unit/integration tests and headless screenshot QA all pass.
 
-**Published on GitHub**: the source and full screenshot history are at [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar), with the `dsh-plugin` topic; [Release v0.1.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.1.0) carries `gravity-radar-0.1.0.tgz`.
+**Published on GitHub**: the source and full screenshot history are at [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar), with the `dsh-plugin` topic; [Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) carries `gravity-radar-0.2.0.tgz` (SHA-256: `d79a6a4a38755bc14a75c778d3c1d49a27a8efcaa3bdb92d75df9b1f4448878d`).
 
 **Store materials ready**:
 
-- Installable bundle package: `gravity-radar@0.1.0` (`dsh.bundle.patch`, `engines.dsh: "^0.3.0-rc.3"`, bilingual locale title/description, detail docs, original SVG icon and a 640×300 preview).
+- Installable bundle package: `gravity-radar@0.2.0` (`dsh.bundle.patch`, the `dsh.client` Client entry, `engines.dsh: "^0.3.0-rc.3"`, bilingual locale title/description, detail docs, original SVG icon and a 640×300 preview).
 - Community marketplace entry for `awesome-dsh-plugin`: [`marketplace/entry.yml`](marketplace/entry.yml) (real owner/repo) and template [`marketplace/entry.template.yml`](marketplace/entry.template.yml); submission steps in [`marketplace/README.md`](marketplace/README.md).
 - Storefront screenshot list: [`screenshots.json`](screenshots.json); storefront card PNG: [`assets/icon-180.png`](assets/icon-180.png).
 
-**Marketplace PR submitted**: [#23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981) adds only `data/plugins/FYOLU__gravity-radar.yml`. The repository was created on 2026-12-17 and is under the 1-day age bar, so the first gate run fails on age; the catalog's `regate` workflow re-runs every 6 hours and should turn it green after **2026-12-18 20:19 (Asia/Shanghai)** without any action. **npm is still unpublished** (`npm whoami` returns `ENEEDAUTH`; no npm login). This README does not claim the plugin is listed yet.
+**Listed in the DSH plugin marketplace**: `awesome-dsh-plugin`'s entry `data/plugins/FYOLU__gravity-radar.yml` was added by [PR #23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981) and merged on 2026-12-21. **The v0.2.0 entry update is [PR #26525](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26525)** — it only touches our own entry: `tarball` now points at v0.2.0 and the description names the native sidebar panel. **npm is still unpublished** (`npm whoami` returns `ENEEDAUTH`; no npm login).
 
 The official `plugin_market` has no index source configured right now; the community `dshmarket` reads the same listing. To use the official discovery page, add `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json` under **Plugins → Discover → Index sources**.
 
