@@ -253,7 +253,7 @@ node scripts/qa-live-apply.mjs # 真实热切换 + 回滚回归；默认只切�
 - 社区市场 `awesome-dsh-plugin` 的条目：[`marketplace/entry.yml`](marketplace/entry.yml)（真实 owner/repo）与模板：[`marketplace/entry.template.yml`](marketplace/entry.template.yml)；提交流程见 [`marketplace/README.md`](marketplace/README.md)。
 - 市场展示截图清单：[`screenshots.json`](screenshots.json)；市场卡片 PNG：[`assets/icon-180.png`](assets/icon-180.png)。
 
-**DSH 插件市场已收录**：`awesome-dsh-plugin` 的条目 `data/plugins/FYOLU__gravity-radar.yml` 由 [PR #23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981) 添加，并于 2026-12-21 合并。**v0.2.0 的条目更新 PR**：[#26525](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26525)，仅改自己的条目：`tarball` 指向 v0.2.0，描述改为原生侧边栏面板。**npm 仍未发布**（本机 `npm whoami` 返回 `ENEEDAUTH`，没有 npm 账号登录）。
+**DSH 插件市场已收录**：`awesome-dsh-plugin` 的条目 `data/plugins/FYOLU__gravity-radar.yml` 由 [PR #23981](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23981) 添加，并于 2026-12-21 合并。**v0.2.1 的条目更新 PR**：[#27466](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27466)，把 `tarball` 指向 v0.2.1 并在描述中标注 DSH >= 0.3.0-rc.1。此前 v0.2.0 的条目更新是 [#26525](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26525)。**npm 仍未发布**（本机 `npm whoami` 返回 `ENEEDAUTH`，没有 npm 账号登录）。
 
 官方 `plugin_market` 当前未配置索引源；社区市场 `dshmarket` 可读取同一份收录列表。若要用 DSH 官方发现页，也可在 **插件 → 发现 → 索引源** 添加 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`。
 
