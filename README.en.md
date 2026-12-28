@@ -4,7 +4,7 @@
 
 **Context & Plugin Radar** — turns the plugin token footprint, tool conflicts and context health of DeepSeek Harness (DSH) into a planetary orrery you can inspect, rehearse and hot-swap.
 
-**Source**: [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**: [v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0)
+**Source**: [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**: [v0.2.1](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.1)
 
 - **Local-first**: the HTTP/WS server binds to `127.0.0.1` only. No external requests, no telemetry, no CDN.
 - **Two modes, one engine**: a built-in **Mock starfield** with 16 realistic plugins, and a **DSH live starfield** that runs inside the DSH process and reads the real assembled context.
@@ -13,6 +13,8 @@
 ![Gravity panorama](docs/screenshots/01-panorama.png)
 
 > **Since 0.2.0, Gravity is a native DSH sidebar panel**: after enabling, click **Gravity** in the sidebar's global panel list and the star map opens directly in the DSH main panel — no browser tab, no one-off first-run popup. Typing `/gravity` in any session switches to the same panel.
+
+> **0.2.1 compatibility**: `engines.dsh` is `>=0.3.0-rc.1` — every DSH release from 0.3.0-rc.1 onward is declared supported; verified locally on DSH Desktop 0.4.0-rc.1.
 
 ## Quick start
 
@@ -63,7 +65,7 @@ In Mock mode, **Apply** atomically writes Gravity's own demo state file and crea
 
 ### 2. DSH live starfield (verified against a real install)
 
-Measured locally on **DSH Desktop 0.3.0-rc.3**, `desktop` profile. Gravity is installed as a local linked bundle through `plugin_manager install_bundle` and enabled.
+Measured locally on **DSH Desktop 0.4.0-rc.1**, `desktop` profile. Gravity is installed as a local linked bundle through `plugin_manager install_bundle` and enabled.
 
 **Install and enable**
 
@@ -73,7 +75,7 @@ This project is a DSH bundle (`dsh.bundle.patch` plus a Host entry). On **DSH De
 - or let an agent call `plugin_manager`'s `install_bundle` to install the project directory as a local `link:` bundle (how it is installed here);
 - with a non-`desktop` CLI profile, use `dsh plugin --profile <name> add <package-or-path>`.
 
-To install from GitHub, `git clone` and run `npm install` (`prepare` builds automatically); [Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) also provides `gravity-radar-0.2.0.tgz` with the same contents as the npm package. npm has not been published yet, so package-name installs will follow later. Once enabled, the Host half starts with DSH: the sidebar panel reads live state through DSH's own connection (`/api/gravity/*`) inside the DSH page; the optional loopback server still binds a random `127.0.0.1` port and writes the launch link to `~/.dsh/gravity/runtime.json`.
+To install from GitHub, `git clone` and run `npm install` (`prepare` builds automatically); [Release v0.2.1](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.1) also provides `gravity-radar-0.2.1.tgz` with the same contents as the npm package. npm has not been published yet, so package-name installs will follow later. Once enabled, the Host half starts with DSH: the sidebar panel reads live state through DSH's own connection (`/api/gravity/*`) inside the DSH page; the optional loopback server still binds a random `127.0.0.1` port and writes the launch link to `~/.dsh/gravity/runtime.json`.
 
 **Everyday use stays inside DSH**: after enabling, **Gravity** appears in the sidebar's global panel list (next to Plugins and Context insight) — click it to open the star map in the main panel. Typing the **`/gravity`** slash command (a client command) in any session switches to that panel too. 0.2.0 no longer opens a browser tab on first activation; set `autoOpen` to `true` in `cordis.patch.yml` only if you explicitly want the old standalone loopback page.
 
@@ -106,7 +108,7 @@ Staging `@deepseek-ai/dsh-experimental-ralph-bundle` as dormant in the live star
 
 **Live-mode capability boundaries (reported honestly, no fake controls)**
 
-| Capability | Mock | DSH 0.3.0-rc.3 live |
+| Capability | Mock | DSH 0.4.0-rc.1 live |
 |---|---|---|
 | Plugin inventory / version / enabled state | ✅ | ✅ `pluginManager.listBundles()`; categories inferred from name/description |
 | Raw System Prompt / Tool Schema | ✅ built-in | ✅ `systemPrompt.assemble({})` reads the current global assembly; **no owner field**, so bundle attribution is inferred |
@@ -210,7 +212,7 @@ Staging, diffs, totals, conflicts and suggestions all live in `GravityEngine`; a
 
 ## Token and overlap methodology
 
-- **Estimator**: the same fixed-density model as DSH's `dsh-token-meter` — roughly `4 characters / token` plus structural overhead. DSH 0.3.0-rc.3 has no model-matched tokenizer vocabulary, so every number in the UI carries a `~` and is not claimed to be billing-accurate.
+- **Estimator**: the same fixed-density model as DSH's `dsh-token-meter` — roughly `4 characters / token` plus structural overhead. DSH 0.4.0-rc.1 has no model-matched tokenizer vocabulary, so every number in the UI carries a `~` and is not claimed to be billing-accurate.
 - **Footprint**: the star's waterline counts only the **static context prefix** plugins can influence (System Prompt / Tool Schemas / Rules), never chat history. Live mode uses the observed `contextWindow` as the denominator when available, otherwise assumes 128k and says so.
 - **On-demand stub**: in Mock, an on-demand plugin keeps only a light stub (name + one-line description + tool names), which is why moving it to on-demand frees nearly all of its full footprint. Live mode does not offer this capability.
 - **Soft overlap**: plugin-level weighted term frequency, TF-IDF cosine (0.8) and top-term Jaccard (0.2), calibrated to a 0–100 "overlap". Weights come from enabled tool names/descriptions/parameter names and curated trigger words. Only core-orbit plugins compete; dormant/on-demand plugins do not. Overlap is an investigation hint, not a verdict on a plugin's value.
@@ -233,7 +235,7 @@ Headless QA uses the local Chrome (`GRAVITY_CHROME_PATH` overrides it) and write
 ## Known limitations
 
 - Live tool/prompt attribution relies on source scanning and naming maps, so it is not guaranteed to be 100% complete. Unattributed content goes into `DSH Core` rather than being passed off as some plugin's footprint. When bundles share one implementation package, the first match wins.
-- DSH 0.3.0-rc.3 has no persistent per-tool switch and no plugin-level lazy loading; both are disabled in live mode with the reason shown. `deferLoading` is displayed only as a native tool-schema flag.
+- DSH 0.4.0-rc.1 has no persistent per-tool switch and no plugin-level lazy loading; both are disabled in live mode with the reason shown. `deferLoading` is displayed only as a native tool-schema flag.
 - Live hard conflicts are presented conservatively; interceptor commands and guards cannot be enumerated through the public API.
 - After a first install or a bundle switch, DSH's `pluginManager` may return `restart-required`: the change is saved but not active in the running process. The UI labels it "takes effect after restart" and never claims a hot apply.
 - The live cold-start source scan reads local plugin package files; very large installations take a little longer. It writes and uploads nothing.
@@ -243,11 +245,11 @@ Headless QA uses the local Chrome (`GRAVITY_CHROME_PATH` overrides it) and write
 
 **Verified locally**: Gravity is installed as a bundle in the current `desktop` profile and enabled; the live starfield and the stage → apply → undo path have been exercised, and the profile was restored. The full Mock flow, unit/integration tests and headless screenshot QA all pass.
 
-**Published on GitHub**: the source and full screenshot history are at [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar), with the `dsh-plugin` topic; [Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) carries `gravity-radar-0.2.0.tgz` (SHA-256: `d79a6a4a38755bc14a75c778d3c1d49a27a8efcaa3bdb92d75df9b1f4448878d`).
+**Published on GitHub**: the source and full screenshot history are at [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar), with the `dsh-plugin` topic; [Release v0.2.1](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.1) carries `gravity-radar-0.2.1.tgz` (SHA-256 in the Release notes).
 
 **Store materials ready**:
 
-- Installable bundle package: `gravity-radar@0.2.0` (`dsh.bundle.patch`, the `dsh.client` Client entry, `engines.dsh: "^0.3.0-rc.3"`, bilingual locale title/description, detail docs, original SVG icon and a 640×300 preview).
+- Installable bundle package: `gravity-radar@0.2.1` (`dsh.bundle.patch`, the `dsh.client` Client entry, `engines.dsh: ">=0.3.0-rc.1"`, bilingual locale title/description, detail docs, original SVG icon and a 640×300 preview).
 - Community marketplace entry for `awesome-dsh-plugin`: [`marketplace/entry.yml`](marketplace/entry.yml) (real owner/repo) and template [`marketplace/entry.template.yml`](marketplace/entry.template.yml); submission steps in [`marketplace/README.md`](marketplace/README.md).
 - Storefront screenshot list: [`screenshots.json`](screenshots.json); storefront card PNG: [`assets/icon-180.png`](assets/icon-180.png).
 

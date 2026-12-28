@@ -95,7 +95,7 @@ function makeCtx() {
 describe('DshAdapter', () => {
   it('reads live assembly, infers tool ownership, localizes titles and keeps an explicit core bucket', async () => {
     const { ctx } = makeCtx();
-    const adapter = new DshAdapter({ ctx, profileDir, installDir: profileDir, homeDir: dir, contextWindow: 128_000, dshVersion: '0.3.0-rc.3' });
+const adapter = new DshAdapter({ ctx, profileDir, installDir: profileDir, homeDir: dir, contextWindow: 128_000, dshVersion: '0.4.0-rc.1' });
     const snapshot = await adapter.snapshot();
     expect(snapshot.contextWindow).toBe(128_000);
     expect(snapshot.info.kind).toBe('dsh');

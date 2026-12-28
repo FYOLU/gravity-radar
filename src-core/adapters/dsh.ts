@@ -570,7 +570,7 @@ export class DshAdapter implements PluginAdapter {
       }
       if (op.mode === 'ondemand') {
         failedAny = true;
-        results.push({ pluginId: op.pluginId, ok: false, application: 'failed', detail: 'DSH 0.3.0-rc.3 没有插件级按需加载接口' });
+        results.push({ pluginId: op.pluginId, ok: false, application: 'failed', detail: '当前 DSH 没有插件级按需加载接口' });
         continue;
       }
       if (op.tools && Object.keys(op.tools).length > 0) {

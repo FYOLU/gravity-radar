@@ -47,11 +47,17 @@ export function apply(ctx: any, config: GravityPluginConfig = {}): void {
   const startPromise = (async () => {
     try {
       fs.mkdirSync(dataDir, { recursive: true });
+      const dshVersion = (() => {
+        try {
+          const value = ctx.get?.('profileContext')?.runtimeVersion ?? ctx.profileContext?.runtimeVersion;
+          return typeof value === 'string' && value ? value : undefined;
+        } catch { return undefined; }
+      })();
       const adapter = new DshAdapter({
         ctx,
         contextWindow: typeof config.contextWindow === 'number' && config.contextWindow > 0 ? config.contextWindow : undefined,
         dataDir,
-        dshVersion: '0.3.0-rc.3',
+        dshVersion,
       });
       engine = new GravityEngine({ adapter, dataDir });
       await engine.init();

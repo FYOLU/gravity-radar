@@ -1,6 +1,6 @@
 {
   "name": "gravity-radar",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Gravity · Context & Plugin Radar — a planetary orrery for DeepSeek Harness plugin and context health.",
   "author": "FYOLU",
   "repository": {
@@ -61,7 +61,7 @@
     }
   },
   "engines": {
-    "dsh": "^0.3.0-rc.3",
+    "dsh": ">=0.3.0-rc.1",
     "node": ">=20"
   },
   "scripts": {

@@ -4,7 +4,7 @@
 
 **Context & Plugin Radar** — 把 DeepSeek Harness（DSH）的插件 Token 占用、工具冲突与上下文健康度，化为一座可体检、可推演、可热插拔的行星轨道星图。
 
-**源码**：[github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**：[v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0)
+**源码**：[github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar) · **Release**：[v0.2.1](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.1)
 
 - 本地优先：服务只绑定 `127.0.0.1`，无外部请求、无遥测、无 CDN 依赖。
 - 双模式、同一引擎：内置 16 个拟真插件的 **Mock 演示星域**，以及运行在 DSH 进程内、读取真实装配结果的 **DSH 实时星域**。
@@ -13,6 +13,8 @@
 ![Gravity 全景星图](docs/screenshots/01-panorama.png)
 
 > **0.2.0 起，Gravity 是 DSH 原生侧边栏面板**：启用后点击左侧边栏全局面板区的 **Gravity**，星图直接在 DSH 主面板里打开——不再跳转浏览器页面，也不再依赖首次启用时的一次性弹窗。在任意会话输入 `/gravity` 也会直接切到该面板。
+
+> **0.2.1 兼容性**：`engines.dsh` 为 `>=0.3.0-rc.1`，从 DSH 0.3.0-rc.1 起的版本都声明支持；本机已在 DSH Desktop 0.4.0-rc.1 上实测通过。
 
 ## 快速开始
 
@@ -63,7 +65,7 @@ Mock 模式下“应用变更”会**原子写入 Gravity 自己的演示状态�
 
 ### 2. DSH 实时星域（真实联调已验证）
 
-本机实测环境：**DSH Desktop 0.3.0-rc.3**、`desktop` profile。Gravity 已通过 `plugin_manager install_bundle` 安装为本地链接 bundle 并启用。
+本机实测环境：**DSH Desktop 0.4.0-rc.1**、`desktop` profile。Gravity 已通过 `plugin_manager install_bundle` 安装为本地链接 bundle 并启用。
 
 **安装与启用**
 
@@ -73,7 +75,7 @@ Mock 模式下“应用变更”会**原子写入 Gravity 自己的演示状态�
 - 或让 agent 调用 `plugin_manager` 的 `install_bundle`，把工程目录作为本地 `link:` bundle 安装（本机正是这样安装的）；
 - 使用非 `desktop` 的 CLI profile 时，可用 `dsh plugin --profile <name> add <包名或路径>`。
 
-从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install`（`prepare` 会自动构建）；[Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) 也提供与 npm 包内容一致的 `gravity-radar-0.2.0.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动：侧边栏面板通过 DSH 自己的连接（`/api/gravity/*`）在 DSH 页面内直接读取实时数据；同时仍在 `127.0.0.1` 的随机端口保留本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。
+从 GitHub 安装时，先 `git clone` 并按快速开始执行 `npm install`（`prepare` 会自动构建）；[Release v0.2.1](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.1) 也提供与 npm 包内容一致的 `gravity-radar-0.2.1.tgz`。npm 尚未发布，发布后可改为按包名安装。启用后，Gravity 的 Host 半边随 DSH 启动：侧边栏面板通过 DSH 自己的连接（`/api/gravity/*`）在 DSH 页面内直接读取实时数据；同时仍在 `127.0.0.1` 的随机端口保留本地服务，并把启动链接写入 `~/.dsh/gravity/runtime.json`。
 
 **日常使用都在 DSH 里完成**：启用后，左侧边栏的全局面板区会出现 **Gravity** 入口（与「插件」「上下文洞察」同一区），点击即在主面板中展开星图；在任意会话输入斜杠命令 **`/gravity`**（客户端命令）也会切到该面板。0.2.0 不再在首次启用时自动打开浏览器；只有显式把 `cordis.patch.yml` 的 `autoOpen` 设为 `true` 时才会打开独立的 loopback 页面（旧版浏览器页面仍可用）。
 
@@ -106,7 +108,7 @@ node ./bin/gravity.mjs          # 读取 runtime.json，找到已运行的桥接
 
 **真实模式的能力边界（如实标注，不伪造控件）**
 
-| 能力 | Mock | DSH 0.3.0-rc.3 真实模式 |
+| 能力 | Mock | DSH 0.4.0-rc.1 真实模式 |
 |---|---|---|
 | 插件清单 / 版本 / 启停状态 | ✅ | ✅ `pluginManager.listBundles()`；分类为名称/描述推断 |
 | System Prompt / Tool Schema 原文 | ✅ 内置 | ✅ `systemPrompt.assemble({})` 读取当前全局装配；**无 owner 字段**，按 bundle 归属为推断 |
@@ -210,7 +212,7 @@ interface PluginAdapter {
 
 ## Token 与重叠口径
 
-- **估算器**：与 DSH `dsh-token-meter` 的固定密度估算同口径——约 `4 字符 / token + 结构开销`。本机 DSH 0.3.0-rc.3 没有内置模型匹配的真实 tokenizer 词表，因此界面所有数值均带 `~`，不声称是计费级精确值。
+- **估算器**：与 DSH `dsh-token-meter` 的固定密度估算同口径——约 `4 字符 / token + 结构开销`。本机 DSH 0.4.0-rc.1 没有内置模型匹配的真实 tokenizer 词表，因此界面所有数值均带 `~`，不声称是计费级精确值。
 - **占用的口径**：恒星水位只统计插件可影响的**静态上下文前缀**（System Prompt / Tool Schemas / Rules），不包含聊天历史。真实模式读到 `contextWindow` 时用它作分母；读不到时按 128k 估算并提示。
 - **按需 stub**：Mock 中按需插件只计“名称 + 一句话说明 + 工具名清单”的轻量 stub，因此设为按需可释放几乎全部完整占用；真实模式不提供该能力。
 - **软重叠**：插件级加权词频、TF-IDF 余弦（0.8）与 top-term Jaccard（0.2）的组合，再校准为 0–100 的“重叠度”。权重来自启用工具的名称/描述/参数名与精选触发词。仅通常驻内轨插件之间计算（休眠/按需不参与竞争）。重叠度是排查线索，不是对插件价值的裁决。
@@ -233,7 +235,7 @@ node scripts/qa-live-apply.mjs # 真实热切换 + 回滚回归；默认只切�
 ## 已知限制
 
 - 真实模式的工具/Prompt 归属依赖源码扫描与命名映射，不能保证 100%；无法归属的内容统一进入 `DSH Core`，不会伪装成某个插件的占用。不同 bundle 共用同一实现包时，归属以优先匹配为准。
-- DSH 0.3.0-rc.3 不支持单工具持久开关与插件级按需加载；这两种操作在实时模式被禁用并说明原因。`deferLoading` 仅作为工具 Schema 的原生标记展示。
+- DSH 0.4.0-rc.1 不支持单工具持久开关与插件级按需加载；这两种操作在实时模式被禁用并说明原因。`deferLoading` 仅作为工具 Schema 的原生标记展示。
 - 真实模式硬冲突只作保守呈现；拦截命令与守卫不可通过公开接口枚举。
 - 首次安装或切换 bundle 后，DSH 的 `pluginManager` 可能返回 `restart-required`；此时变更已保存但当前运行态尚未生效，界面会明确标注“重启后生效”，不会声称已热生效。
 - 真实模式冷启动的源码扫描需要读取本机插件包文件，规模很大时会多花一点时间；它不写入也不上传任何文件。
@@ -243,11 +245,11 @@ node scripts/qa-live-apply.mjs # 真实热切换 + 回滚回归；默认只切�
 
 **本机已完成的验收**：Gravity 已作为 bundle 安装到当前 `desktop` profile 并启用；真实星图与“暂存 → 应用 → 撤销”链路已跑通，profile 已恢复原状；Mock 全链路、单元/集成测试与无头截图验收全部通过。
 
-**GitHub 已发布**：源码与完整截图历史位于 [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar)，仓库已加 `dsh-plugin` topic；[Release v0.2.0](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.0) 附带 `gravity-radar-0.2.0.tgz`（SHA-256: `d79a6a4a38755bc14a75c778d3c1d49a27a8efcaa3bdb92d75df9b1f4448878d`）。
+**GitHub 已发布**：源码与完整截图历史位于 [github.com/FYOLU/gravity-radar](https://github.com/FYOLU/gravity-radar)，仓库已加 `dsh-plugin` topic；[Release v0.2.1](https://github.com/FYOLU/gravity-radar/releases/tag/v0.2.1) 附带 `gravity-radar-0.2.1.tgz`（SHA-256 见 Release 说明）。
 
 **上架材料已就绪**：
 
-- 可安装 bundle 包：`gravity-radar@0.2.0`（`dsh.bundle.patch`、`dsh.client` 客户端入口、`engines.dsh: "^0.3.0-rc.3"`、中英文 locale 标题/描述、详情文档、自研 SVG 图标与 640×300 预览图）。
+- 可安装 bundle 包：`gravity-radar@0.2.1`（`dsh.bundle.patch`、`dsh.client` 客户端入口、`engines.dsh: ">=0.3.0-rc.1"`、中英文 locale 标题/描述、详情文档、自研 SVG 图标与 640×300 预览图）。
 - 社区市场 `awesome-dsh-plugin` 的条目：[`marketplace/entry.yml`](marketplace/entry.yml)（真实 owner/repo）与模板：[`marketplace/entry.template.yml`](marketplace/entry.template.yml)；提交流程见 [`marketplace/README.md`](marketplace/README.md)。
 - 市场展示截图清单：[`screenshots.json`](screenshots.json)；市场卡片 PNG：[`assets/icon-180.png`](assets/icon-180.png)。
 

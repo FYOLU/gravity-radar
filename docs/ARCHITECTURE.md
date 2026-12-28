@@ -2,10 +2,12 @@
 
 > **0.2.0 · DSH 原生侧边栏面板**：`src-client/` 的 Client 插件向 `sidebar.panellist` 注册 **Gravity** 入口、向 `main` 注册 `gravity-radar` 面板。面板在 Shadow DOM 里渲染复用同一套 React 前端，并通过 DSH 自己的 Connection 上的精确 fetch 路由 `/api/gravity/*`（`src-host/embedded-api.ts`）直接读写 `GravityEngine`。不再自动打开浏览器；**`/gravity` 也变成客户端命令**（`ctx.commandUi` 的 action → `ctx.layout.selectPanel('gravity-radar')`），不再依赖 Host 的命令注册时序。下面的宿主服务/独立页面描述仍然成立，只是不再是默认入口。
 
+> **0.2.1 · DSH 版本兼容**：`engines.dsh` 为 `>=0.3.0-rc.1`（DSH 的 semver 用 includePrerelease 匹配，覆盖 0.3.0-rc.1 起的预发布与正式版）；在 DSH Desktop 0.4.0-rc.1 上实测加载与星图正常。`DshAdapter` 的 `dshVersion` 不再硬编码，改为读取 `profileContext.runtimeVersion`。
+
 ## 1. 形态与进程边界
 
 ```text
-┌──────────────────────────── DSH Host 进程（Desktop 0.3.0-rc.3）───────────────────────────┐
+┌──────────────────────────── DSH Host 进程（Desktop 0.4.0-rc.1）───────────────────────────┐
 │  Gravity bundle · Host half（src-host/index.ts → dist/host/index.js）                      │
 │                                                                                           │
 │   ctx.systemPrompt.assemble({}) ─┐                                                        │
@@ -25,7 +27,7 @@
 - **CLI**（`dist/cli.js`）有两个职责：`--mock` 时用 `MockAdapter` 拉起完整服务；无 `--mock` 时读取 `~/.dsh/gravity/runtime.json`，探测存活后打开已运行的实时桥接。检测到有效 DSH profile 但没有桥接时给出明确指引，不擅自修改 profile；没有有效 profile 时自动回退 Mock。
 - **侧边栏面板（0.2.0 默认入口）**：Client 插件 `src-client/index.tsx` 注册 `sidebar.panellist`（id `gravity-radar`，label `Gravity`）与 `main`（key `gravity-radar`）。面板经 `ctx.connection.fetch.register` 的 `/api/gravity/{state,stage/stage/mode,...}` 读取 `GravityEngine`，约 2s 轮询 `/api/gravity/state`；`/gravity` 是客户端 `ctx.commandUi` action，调用 `ctx.layout.selectPanel('gravity-radar')`。禁用/卸载 bundle 时槽位与路由都随之撤销。
 - **旧版浏览器入口保留但默认不弹**：`openOnFirstRun` 不再生效，`autoOpen` 默认 `false`；显式设 `autoOpen: true` 才会把带一次性令牌的 `launchUrl` 交给默认浏览器。独立 CLI 仍可 `node ./bin/gravity.mjs` 打开已运行的环回服务。
-- Host 启动服务时使用 HMR 的 `executing.exit()` 让 HTTP server 及请求回调脱离挂载 Gravity 时的 HMR 事务 AsyncLocalStorage 上下文；`DshAdapter` 调用 `setBundleEnabled` 时也做同样的上下文隔离。否则 DSH 0.3.0-rc.3 的 `hmr.runExclusive` 会把来自 Gravity 的调用识别为嵌套事务并返回 `HMR transactions cannot be nested`。这是本机真实联调发现并修复的关键缺陷，测试见 `tests/dsh-adapter.test.ts` 与真实 DSH 验收。
+- Host 启动服务时使用 HMR 的 `executing.exit()` 让 HTTP server 及请求回调脱离挂载 Gravity 时的 HMR 事务 AsyncLocalStorage 上下文；`DshAdapter` 调用 `setBundleEnabled` 时也做同样的上下文隔离。否则 DSH 0.4.0-rc.1 的 `hmr.runExclusive` 会把来自 Gravity 的调用识别为嵌套事务并返回 `HMR transactions cannot be nested`。这是本机真实联调发现并修复的关键缺陷，测试见 `tests/dsh-adapter.test.ts` 与真实 DSH 验收。
 
 ## 2. 模块
 
